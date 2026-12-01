@@ -1,0 +1,60 @@
+import 'dart:async';
+
+/// Something to play: a verse take, a request or a prayer.
+class PlaybackItem {
+  const PlaybackItem({required this.key, required this.label, required this.subtitle, required this.text, this.voice = 0});
+
+  /// Identifies the row on screen that should light up while this plays.
+  final String key;
+  final String label;
+  final String subtitle;
+
+  /// What the recording says. The simulated engine uses it to decide how long to "play".
+  final String text;
+
+  /// Which reader's voice (index into the example people).
+  final int voice;
+}
+
+/// Plays audio. Swap [SimulatedPlaybackEngine] for a real player once recordings are streamed.
+abstract interface class PlaybackEngine {
+  /// Plays [item]; completes when it ends or when [stop] is called.
+  Future<void> play(PlaybackItem item);
+
+  void stop();
+}
+
+/// Stands in for real audio: each item "plays" for a time based on how long its text is.
+class SimulatedPlaybackEngine implements PlaybackEngine {
+  SimulatedPlaybackEngine({
+    this.perCharacter = const Duration(milliseconds: 55),
+    this.minimum = const Duration(milliseconds: 1500),
+  });
+
+  final Duration perCharacter;
+  final Duration minimum;
+
+  Timer? _timer;
+  Completer<void>? _done;
+
+  Duration durationOf(PlaybackItem item) => minimum + perCharacter * item.text.length;
+
+  @override
+  Future<void> play(PlaybackItem item) {
+    stop();
+    final done = _done = Completer<void>();
+    _timer = Timer(durationOf(item), () {
+      if (!done.isCompleted) done.complete();
+    });
+    return done.future;
+  }
+
+  @override
+  void stop() {
+    _timer?.cancel();
+    _timer = null;
+    final done = _done;
+    _done = null;
+    if (done != null && !done.isCompleted) done.complete();
+  }
+}
