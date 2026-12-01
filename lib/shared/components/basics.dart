@@ -205,10 +205,12 @@ class PillRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No Spacer: it would take half the free space and cut the left pill short. With
+    // spaceBetween the left pill may use all the room the right one leaves.
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Flexible(child: left),
-        const Spacer(),
         const SizedBox(width: 8),
         right,
       ],

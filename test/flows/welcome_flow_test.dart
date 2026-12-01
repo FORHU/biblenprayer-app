@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -29,6 +30,12 @@ void main() {
 
     await tapKey(tester, 'nav-home');
     expect(find.text('Today’s journey'), findsOneWidget);
+  });
+
+  testWidgets('photo pills show their whole label when there is room', (tester) async {
+    await startApp(tester);
+    final label = tester.renderObject<RenderParagraph>(find.text('Verse of the day'));
+    expect(label.didExceedMaxLines, isFalse);
   });
 
   testWidgets('the "Prayers for you" tile on Home opens For me', (tester) async {
