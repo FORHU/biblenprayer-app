@@ -162,12 +162,17 @@ SceneGeometry buildScene(Scene scene, int seed) {
 
   if (water != null) {
     final rect = Rect.fromLTWH(0, hz, w, h - hz);
-    shapes.add(SceneShape(
-      path: Path()..addRect(rect),
-      paint: Paint()
-        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: water)
-            .createShader(rect),
-    ));
+    shapes.add(
+      SceneShape(
+        path: Path()..addRect(rect),
+        paint: Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: water,
+          ).createShader(rect),
+      ),
+    );
     // The reflection: another tree row, flipped about the horizon.
     final mirror = Float64List.fromList([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 2 * hz, 0, 1]);
     shapes.add(SceneShape(path: row(hz, 26, 58, .55).transform(mirror), paint: fill(p.mid, .28)));
@@ -180,13 +185,15 @@ SceneGeometry buildScene(Scene scene, int seed) {
         ..moveTo(x1, y)
         ..lineTo(x2, y);
     }
-    shapes.add(SceneShape(
-      path: ripples,
-      paint: Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = const Color(0x59FFFFFF),
-    ));
+    shapes.add(
+      SceneShape(
+        path: ripples,
+        paint: Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = const Color(0x59FFFFFF),
+      ),
+    );
   }
 
   final sun = p.sun == null ? null : Offset(260 + r.next() * 80, 70 + r.next() * 30);
@@ -196,8 +203,7 @@ SceneGeometry buildScene(Scene scene, int seed) {
 final _cache = <(Scene, int), SceneGeometry>{};
 
 /// [buildScene], cached: the same card is drawn many times as screens rebuild.
-SceneGeometry sceneGeometry(Scene scene, int seed) =>
-    _cache.putIfAbsent((scene, seed), () => buildScene(scene, seed));
+SceneGeometry sceneGeometry(Scene scene, int seed) => _cache.putIfAbsent((scene, seed), () => buildScene(scene, seed));
 
 /// Paints a scene so it covers its box (like SVG's `xMidYMid slice`).
 class LandscapePainter extends CustomPainter {
@@ -221,8 +227,11 @@ class LandscapePainter extends CustomPainter {
     canvas.drawRect(
       sky,
       Paint()
-        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: _g.sky)
-            .createShader(sky),
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _g.sky,
+        ).createShader(sky),
     );
     final sun = _g.sun;
     if (sun != null) {

@@ -4,9 +4,9 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<PlaybackItem> _items(String prefix, int n) => [
-      for (var i = 0; i < n; i++)
-        PlaybackItem(key: '$prefix$i', label: 'Item $i', subtitle: 'Read by someone', text: 'Text $i'),
-    ];
+  for (var i = 0; i < n; i++)
+    PlaybackItem(key: '$prefix$i', label: 'Item $i', subtitle: 'Read by someone', text: 'Text $i'),
+];
 
 PlayerStore _player() =>
     PlayerStore(SimulatedPlaybackEngine(perCharacter: Duration.zero, minimum: const Duration(seconds: 1)));
@@ -71,7 +71,12 @@ void main() {
   test('longer text plays for longer', () {
     final engine = SimulatedPlaybackEngine();
     const short = PlaybackItem(key: 's', label: '', subtitle: '', text: 'Amen.');
-    const long = PlaybackItem(key: 'l', label: '', subtitle: '', text: 'And God said, Let there be light: and there was light.');
+    const long = PlaybackItem(
+      key: 'l',
+      label: '',
+      subtitle: '',
+      text: 'And God said, Let there be light: and there was light.',
+    );
     expect(engine.durationOf(long), greaterThan(engine.durationOf(short)));
   });
 }

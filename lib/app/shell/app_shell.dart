@@ -1,0 +1,125 @@
+import 'dart:async';
+
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../services.dart';
+import '../theme/app_colors.dart';
+import 'now_playing_bar.dart';
+
+/// The frame around the four tabs: the page, the now-playing bar floating above the bottom bar,
+/// and the bottom bar itself.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  @override
+  void initState() {
+    super.initState();
+    // After this frame: loading notifies listeners, which must not happen mid-build.
+    scheduleMicrotask(services.loadAll);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: Stack(
+        children: [
+          Positioned.fill(child: widget.child),
+          const Positioned(left: 12, right: 12, bottom: 12, child: NowPlayingBar()),
+        ],
+      ),
+      bottomNavigationBar: _TabBar(location: widget.location),
+    );
+  }
+}
+
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.location});
+
+  final String location;
+
+  static const _tabs = [
+    ('/home', 'Home', LucideIcons.house),
+    ('/bible', 'Bible', LucideIcons.bookOpen),
+    ('/prayers', 'Prayers', LucideIcons.heart),
+    ('/points', 'Points', LucideIcons.circleDollarSign),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.card,
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+          child: Row(
+            children: [
+              for (final (path, label, icon) in _tabs)
+                Expanded(
+                  child: _TabButton(
+                    label: label,
+                    icon: icon,
+                    selected: location.startsWith(path),
+                    onTap: () => context.go(path),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({required this.label, required this.icon, required this.selected, required this.onTap});
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.ink : AppColors.faint;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        key: Key('nav-${label.toLowerCase()}'),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(fontSize: 11, color: color, fontWeight: selected ? FontWeight.w600 : FontWeight.w500),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -2,7 +2,13 @@ import 'dart:async';
 
 /// Something to play: a verse take, a request or a prayer.
 class PlaybackItem {
-  const PlaybackItem({required this.key, required this.label, required this.subtitle, required this.text, this.voice = 0});
+  const PlaybackItem({
+    required this.key,
+    required this.label,
+    required this.subtitle,
+    required this.text,
+    this.voice = 0,
+  });
 
   /// Identifies the row on screen that should light up while this plays.
   final String key;

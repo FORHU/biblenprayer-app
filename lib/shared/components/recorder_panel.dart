@@ -1,0 +1,189 @@
+import 'dart:math' as math;
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/services.dart';
+import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_theme.dart';
+import '../audio/recorder_controller.dart';
+import 'app_button.dart';
+import 'basics.dart';
+
+/// Waveform, clock, mic button with a progress ring, and Listen / Record again once done.
+class RecorderPanel extends StatelessWidget {
+  const RecorderPanel({super.key, required this.controller, required this.label});
+
+  final RecorderController controller;
+
+  /// What to do, e.g. "Read the verse aloud".
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final phase = controller.phase;
+        final note = switch (phase) {
+          RecorderPhase.idle => '$label · up to ${controller.maxSeconds} seconds',
+          RecorderPhase.recording => 'Recording… tap to stop',
+          RecorderPhase.done =>
+            controller.isSimulated
+                ? 'Simulated take (no microphone yet). Listen back, then send.'
+                : 'Listen back, then send.',
+        };
+        return Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 56,
+                width: double.infinity,
+                child: CustomPaint(painter: _LiveWavePainter(controller.levels)),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                formatClock(controller.elapsed.inSeconds),
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, fontFeatures: AppText.tabular),
+              ),
+              const SizedBox(height: 12),
+              _MicButton(controller: controller, label: label),
+              const SizedBox(height: 12),
+              Text(
+                note,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+              if (phase == RecorderPhase.done) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: [
+                    AppButton(
+                      label: 'Listen',
+                      icon: Icons.play_arrow_rounded,
+                      variant: AppButtonVariant.white,
+                      small: true,
+                      onPressed: () => services.toasts.show('Simulated take: nothing to play back yet'),
+                    ),
+                    AppButton(
+                      label: 'Record again',
+                      variant: AppButtonVariant.white,
+                      small: true,
+                      onPressed: controller.reset,
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MicButton extends StatelessWidget {
+  const _MicButton({required this.controller, required this.label});
+
+  final RecorderController controller;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final recording = controller.phase == RecorderPhase.recording;
+    return Semantics(
+      button: true,
+      label: recording ? 'Stop recording' : label,
+      child: SizedBox(
+        width: 96,
+        height: 96,
+        child: CustomPaint(
+          painter: _ProgressRingPainter(controller.progress),
+          child: Center(
+            child: Material(
+              key: const Key('recorder-mic'),
+              color: AppColors.espresso,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              elevation: recording ? 6 : 0,
+              shadowColor: const Color(0x553D312C),
+              child: InkWell(
+                onTap: () {
+                  if (recording) {
+                    controller.stop();
+                  } else {
+                    services.player.stop();
+                    controller.start();
+                  }
+                },
+                child: SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: Icon(recording ? Icons.stop_rounded : LucideIcons.mic, size: 30, color: AppColors.card),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressRingPainter extends CustomPainter {
+  _ProgressRingPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: size.shortestSide / 2 - 2);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0, 2 * math.pi, false, stroke..color = AppColors.line);
+    if (progress > 0) {
+      canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * progress, false, stroke..color = AppColors.espresso);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ProgressRingPainter old) => old.progress != progress;
+}
+
+/// The scrolling bars: newest on the right, older bars fading out to the left.
+class _LiveWavePainter extends CustomPainter {
+  _LiveWavePainter(this.levels);
+
+  final List<double> levels;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width / levels.length;
+    final paint = Paint();
+    for (var i = 0; i < levels.length; i++) {
+      final h = levels[i] * size.height * .9;
+      paint.color = AppColors.espresso.withValues(alpha: .15 + .85 * (i / levels.length));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(i * w + w * .2, (size.height - h) / 2, w * .6, h),
+          Radius.circular(w * .3),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LiveWavePainter old) => !identical(old.levels, levels);
+}

@@ -26,10 +26,10 @@ class Book {
   int get listenMinutes => (totalVerses * 6 / 60).round();
 
   Book copyWith({int? voicedVerses}) => Book(
-        name: name,
-        totalVerses: totalVerses,
-        voicedVerses: voicedVerses ?? this.voicedVerses,
-        artwork: artwork,
-        artworkSeed: artworkSeed,
-      );
+    name: name,
+    totalVerses: totalVerses,
+    voicedVerses: voicedVerses ?? this.voicedVerses,
+    artwork: artwork,
+    artworkSeed: artworkSeed,
+  );
 }

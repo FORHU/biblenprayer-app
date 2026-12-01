@@ -1,0 +1,60 @@
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/stores/session_store.dart';
+import '../../features/auth/views/welcome_view.dart';
+import '../../features/bible/views/books_view.dart';
+import '../../features/bible/views/chapter_view.dart';
+import '../../features/home/views/home_view.dart';
+import '../../features/points/views/points_view.dart';
+import '../../features/prayers/views/prayers_view.dart';
+import '../shell/app_shell.dart';
+
+/// `/welcome` until signed in; then the four tabs inside the shell. Genesis 1 opens at
+/// `/bible/genesis/1`, pushed over the Bible tab so the bottom bar stays.
+GoRouter buildRouter(SessionStore session) {
+  return GoRouter(
+    initialLocation: '/home',
+    refreshListenable: session,
+    redirect: (context, state) {
+      final atWelcome = state.matchedLocation == '/welcome';
+      if (!session.signedIn) return atWelcome ? null : '/welcome';
+      return atWelcome ? '/home' : null;
+    },
+    routes: [
+      GoRoute(
+        path: '/welcome',
+        pageBuilder: (context, state) => const NoTransitionPage(child: WelcomeView()),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: '/home',
+            pageBuilder: (context, state) => const NoTransitionPage(child: HomeView()),
+          ),
+          GoRoute(
+            path: '/bible',
+            pageBuilder: (context, state) => const NoTransitionPage(child: BooksView()),
+            routes: [
+              GoRoute(
+                path: ':book/:chapter',
+                builder: (context, state) => ChapterView(
+                  book: state.pathParameters['book']!,
+                  chapter: int.tryParse(state.pathParameters['chapter']!) ?? 1,
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/prayers',
+            pageBuilder: (context, state) => const NoTransitionPage(child: PrayersView()),
+          ),
+          GoRoute(
+            path: '/points',
+            pageBuilder: (context, state) => const NoTransitionPage(child: PointsView()),
+          ),
+        ],
+      ),
+    ],
+  );
+}

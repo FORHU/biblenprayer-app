@@ -44,7 +44,9 @@ class BibleStore extends LoadableStore {
     _stats = stats;
     _verseOfTheDay = votd;
     _chapter = chapter;
-    _takes = {for (final e in takes.entries) e.key: [...e.value]};
+    _takes = {
+      for (final e in takes.entries) e.key: [...e.value],
+    };
     _race = race;
     _versesVoicedBefore = voiced;
   }
@@ -76,12 +78,12 @@ class BibleStore extends LoadableStore {
 
   /// Books, with your Genesis takes added to Genesis.
   List<Book> get books => [
-        for (final b in _books) b.name == 'Genesis' ? b.copyWith(voicedVerses: b.voicedVerses + _myTakes) : b,
-      ];
+    for (final b in _books) b.name == 'Genesis' ? b.copyWith(voicedVerses: b.voicedVerses + _myTakes) : b,
+  ];
 
   List<ChurchStanding> get churchRace => [
-        for (final c in _race) c.isMine ? c.copyWith(verses: c.verses + _myTakes) : c,
-      ];
+    for (final c in _race) c.isMine ? c.copyWith(verses: c.verses + _myTakes) : c,
+  ];
 
   VerseOfTheDay get verseOfTheDay => _verseOfTheDay!;
 
@@ -117,9 +119,9 @@ class BibleStore extends LoadableStore {
 
   /// How many different people read this chapter, you included.
   int get chapterVoiceCount => {
-        for (final takes in _takes.values)
-          for (final t in takes) t.readerId ?? 'me',
-      }.length;
+    for (final takes in _takes.values)
+      for (final t in takes) t.readerId ?? 'me',
+  }.length;
 
   bool isLiked(String takeId) => _liked.contains(takeId);
 
@@ -127,7 +129,10 @@ class BibleStore extends LoadableStore {
   Future<bool> submitTake(int verse, Duration length) async {
     final first = (_takes[verse] ?? const []).isEmpty;
     final take = await _repository.submitTake(chapter.verse(verse), length, first: first);
-    _takes = {..._takes, verse: [...?_takes[verse], take]};
+    _takes = {
+      ..._takes,
+      verse: [...?_takes[verse], take],
+    };
     _myTakes++;
     notifyListeners();
     return first;

@@ -32,32 +32,32 @@ class MockBibleRepository implements BibleRepository {
 
   @override
   Future<VerseOfTheDay> fetchVerseOfTheDay(String language) => _respond(
-        () => const VerseOfTheDay(
-          verse: Verse(book: 'Psalm', chapter: 23, number: 1, text: MockBibleData.psalm23v1),
-          readerIds: MockBibleData.verseOfTheDayReaders,
-        ),
-      );
+    () => const VerseOfTheDay(
+      verse: Verse(book: 'Psalm', chapter: 23, number: 1, text: MockBibleData.psalm23v1),
+      readerIds: MockBibleData.verseOfTheDayReaders,
+    ),
+  );
 
   @override
   Future<Chapter> fetchChapter(String language, String book, int chapter) => _respond(() {
-        if (book != 'Genesis' || chapter != 1) throw ChapterNotAvailable(book, chapter);
-        return Chapter(
-          book: 'Genesis',
-          number: 1,
-          title: 'In the beginning',
-          artwork: Scene.dawn,
-          verses: [
-            for (var i = 0; i < MockBibleData.genesis1.length; i++)
-              Verse(book: 'Genesis', chapter: 1, number: i + 1, text: MockBibleData.genesis1[i]),
-          ],
-        );
-      });
+    if (book != 'Genesis' || chapter != 1) throw ChapterNotAvailable(book, chapter);
+    return Chapter(
+      book: 'Genesis',
+      number: 1,
+      title: 'In the beginning',
+      artwork: Scene.dawn,
+      verses: [
+        for (var i = 0; i < MockBibleData.genesis1.length; i++)
+          Verse(book: 'Genesis', chapter: 1, number: i + 1, text: MockBibleData.genesis1[i]),
+      ],
+    );
+  });
 
   @override
   Future<Map<int, List<Take>>> fetchTakes(String language, String book, int chapter) => _respond(() {
-        if (book != 'Genesis' || chapter != 1) throw ChapterNotAvailable(book, chapter);
-        return MockBibleData.genesis1Takes();
-      });
+    if (book != 'Genesis' || chapter != 1) throw ChapterNotAvailable(book, chapter);
+    return MockBibleData.genesis1Takes();
+  });
 
   @override
   Future<List<ChurchStanding>> fetchChurchRace() => _respond(() => MockBibleData.churchRace);
@@ -67,13 +67,13 @@ class MockBibleRepository implements BibleRepository {
 
   @override
   Future<Take> submitTake(Verse verse, Duration length, {required bool first}) => _respond(
-        () => Take(
-          id: 'me${_nextTakeId++}',
-          readerId: null,
-          likes: first ? 1 : 0,
-          seconds: length.inMilliseconds < 3000 ? 3 : (length.inMilliseconds / 1000).round(),
-        ),
-      );
+    () => Take(
+      id: 'me${_nextTakeId++}',
+      readerId: null,
+      likes: first ? 1 : 0,
+      seconds: length.inMilliseconds < 3000 ? 3 : (length.inMilliseconds / 1000).round(),
+    ),
+  );
 
   @override
   Future<void> setLiked(String takeId, bool liked) => _respond(() {});

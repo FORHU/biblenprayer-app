@@ -10,11 +10,7 @@ enum RecorderPhase { idle, recording, done }
 /// Runs one recording: the clock, the scrolling waveform, the progress ring, and the automatic
 /// stop at [maxSeconds]. Used by the verse, prayer and new-request sheets.
 class RecorderController extends ChangeNotifier {
-  RecorderController({
-    required this.maxSeconds,
-    required VoiceRecorder recorder,
-    this.tick = const Duration(milliseconds: 50),
-  }) : _recorder = recorder;
+  RecorderController({required this.maxSeconds, required this._recorder, this.tick = const Duration(milliseconds: 50)});
 
   static const bars = 48;
   static const _quiet = .05;

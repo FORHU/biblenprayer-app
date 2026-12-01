@@ -16,20 +16,26 @@ class MockPointsRepository implements PointsRepository {
   }
 
   @override
-  Future<Wallet> fetchWallet() => _respond(() => Wallet(
-        balance: startingBalance,
-        downloadedBooks: {'Matthew'},
-        packs: const [
-          PointPack(points: 500, priceLabel: r'$5'),
-          PointPack(points: 1000, priceLabel: r'$10'),
-          PointPack(points: 2500, priceLabel: r'$25'),
-        ],
-        activity: const [
-          Activity(title: 'Love gift from Anonymous', subtitle: 'You prayed for "Father in surgery tomorrow"', amount: 12),
-          Activity(title: 'Downloaded Matthew', subtitle: 'Audio Bible · 1,071 voices', amount: -10),
-          Activity(title: 'Bought 1,000 points', subtitle: 'Demo purchase', amount: 1000),
-        ],
-      ));
+  Future<Wallet> fetchWallet() => _respond(
+    () => Wallet(
+      balance: startingBalance,
+      downloadedBooks: {'Matthew'},
+      packs: const [
+        PointPack(points: 500, priceLabel: r'$5'),
+        PointPack(points: 1000, priceLabel: r'$10'),
+        PointPack(points: 2500, priceLabel: r'$25'),
+      ],
+      activity: const [
+        Activity(
+          title: 'Love gift from Anonymous',
+          subtitle: 'You prayed for "Father in surgery tomorrow"',
+          amount: 12,
+        ),
+        Activity(title: 'Downloaded Matthew', subtitle: 'Audio Bible · 1,071 voices', amount: -10),
+        Activity(title: 'Bought 1,000 points', subtitle: 'Demo purchase', amount: 1000),
+      ],
+    ),
+  );
 
   @override
   Future<void> buyPack(PointPack pack) => _respond(() {});

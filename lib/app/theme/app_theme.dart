@@ -14,9 +14,27 @@ abstract final class AppFonts {
 abstract final class AppText {
   static const tabular = [FontFeature.tabularFigures()];
 
-  static const h1 = TextStyle(fontSize: 30, height: 1.05, fontWeight: FontWeight.w600, letterSpacing: -0.6, color: AppColors.ink);
-  static const h2 = TextStyle(fontSize: 19, height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.38, color: AppColors.ink);
-  static const h3 = TextStyle(fontSize: 16, height: 1.25, fontWeight: FontWeight.w600, letterSpacing: -0.32, color: AppColors.ink);
+  static const h1 = TextStyle(
+    fontSize: 30,
+    height: 1.05,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.6,
+    color: AppColors.ink,
+  );
+  static const h2 = TextStyle(
+    fontSize: 19,
+    height: 1.2,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.38,
+    color: AppColors.ink,
+  );
+  static const h3 = TextStyle(
+    fontSize: 16,
+    height: 1.25,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.32,
+    color: AppColors.ink,
+  );
   static const body = TextStyle(fontSize: 14, height: 1.45, color: AppColors.ink);
   static const small = TextStyle(fontSize: 12, height: 1.35, color: AppColors.muted);
   static const muted = TextStyle(fontSize: 14, height: 1.45, color: AppColors.muted);

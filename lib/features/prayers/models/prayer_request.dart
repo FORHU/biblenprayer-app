@@ -68,11 +68,11 @@ class MyRequest {
   final bool gifted;
 
   MyRequest copyWith({List<VoicePrayer>? voices, bool? gifted}) => MyRequest(
-        title: title,
-        hoursLeft: hoursLeft,
-        prayedCount: prayedCount,
-        voices: voices ?? this.voices,
-        anonymous: anonymous,
-        gifted: gifted ?? this.gifted,
-      );
+    title: title,
+    hoursLeft: hoursLeft,
+    prayedCount: prayedCount,
+    voices: voices ?? this.voices,
+    anonymous: anonymous,
+    gifted: gifted ?? this.gifted,
+  );
 }
